@@ -1,4 +1,6 @@
 import { initValidation } from './validation.js';
+import { resetScale } from './scale.js';
+import { resetEffects } from './effects.js';
 
 // Находим форму и её элементы.
 const uploadForm = document.querySelector('.img-upload__form');
@@ -19,6 +21,9 @@ const closeUploadForm = () => {
   uploadForm.reset();
   uploadInput.value = '';
   pristine.reset();
+
+  resetScale();
+  resetEffects();
 
   document.removeEventListener('keydown', onDocumentKeydown);
 };
