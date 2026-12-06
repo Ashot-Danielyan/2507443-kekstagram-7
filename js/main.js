@@ -1,4 +1,4 @@
 import { photos } from './data.js';
+import { renderThumbnails } from './thumbnails.js';
 
-// Делаем массив доступным в браузере.
-window.photos = photos;
+renderThumbnails(photos);
