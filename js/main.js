@@ -1,5 +1,13 @@
-import { photos } from './data.js';
+import { getData } from './api.js';
 import { renderThumbnails } from './thumbnails.js';
+import { showDataError } from './messages.js';
 import './upload-form.js';
 
-renderThumbnails(photos);
+// Получаем и отрисовываем фотографии с сервера.
+getData()
+  .then((photos) => {
+    renderThumbnails(photos);
+  })
+  .catch(() => {
+    showDataError();
+  });

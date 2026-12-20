@@ -1,82 +1,129 @@
 import { initValidation } from './validation.js';
 import { resetScale } from './scale.js';
 import { resetEffects } from './effects.js';
+import { sendData } from './api.js';
+import { showSuccessMessage, showErrorMessage, isMessageOpen } from './messages.js';
+import { isEscapeKey } from './util.js';
+
+const SubmitButtonText = {
+  IDLE: 'Опубликовать',
+  SENDING: 'Публикую...',
+};
 
 // Находим форму и её элементы.
-const uploadForm = document.querySelector('.img-upload__form');
-const uploadInput = uploadForm.querySelector('.img-upload__input');
-const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
-const uploadCancel = uploadForm.querySelector('.img-upload__cancel');
-const hashtagsInput = uploadForm.querySelector('.text__hashtags');
-const descriptionInput = uploadForm.querySelector('.text__description');
+const uploadFormElement = document.querySelector('.img-upload__form');
+const uploadInputElement = uploadFormElement.querySelector('.img-upload__input');
+const uploadOverlayElement = uploadFormElement.querySelector('.img-upload__overlay');
+const uploadCancelElement = uploadFormElement.querySelector('.img-upload__cancel');
+const hashtagsInputElement = uploadFormElement.querySelector('.text__hashtags');
+const descriptionInputElement = uploadFormElement.querySelector('.text__description');
+const submitButtonElement = uploadFormElement.querySelector('.img-upload__submit');
 
 // Инициализируем валидацию формы.
-const pristine = initValidation(uploadForm);
+const pristine = initValidation(uploadFormElement);
+let isSubmitting = false;
 
-// Закрываем форму редактирования изображения.
-const closeUploadForm = () => {
-  uploadOverlay.classList.add('hidden');
-  document.body.classList.remove('modal-open');
+// Блокируем кнопку на время отправки.
+const blockSubmitButton = () => {
+  isSubmitting = true;
+  submitButtonElement.disabled = true;
+  submitButtonElement.textContent = SubmitButtonText.SENDING;
+  uploadCancelElement.disabled = true;
+};
 
-  uploadForm.reset();
-  uploadInput.value = '';
+// Разблокируем кнопку после завершения запроса.
+const unblockSubmitButton = () => {
+  isSubmitting = false;
+  submitButtonElement.disabled = false;
+  submitButtonElement.textContent = SubmitButtonText.IDLE;
+  uploadCancelElement.disabled = false;
+};
+
+// Возвращаем форму в исходное состояние.
+const resetUploadForm = () => {
+  uploadFormElement.reset();
   pristine.reset();
 
   resetScale();
   resetEffects();
+};
+
+// Закрываем форму редактирования изображения.
+const closeUploadForm = () => {
+  uploadOverlayElement.classList.add('hidden');
+  document.body.classList.remove('modal-open');
 
   document.removeEventListener('keydown', onDocumentKeydown);
+  uploadCancelElement.removeEventListener('click', onUploadCancelClick);
+  uploadFormElement.removeEventListener('submit', onUploadFormSubmit);
+
+  resetUploadForm();
 };
 
 // Обрабатываем нажатие клавиши Escape.
 function onDocumentKeydown(evt) {
-  if (evt.key === 'Escape') {
-    evt.preventDefault();
-    closeUploadForm();
+  if (!isEscapeKey(evt) || isSubmitting || isMessageOpen()) {
+    return;
   }
-}
 
-// Не закрываем форму при нажатии Escape в текстовых полях.
-const onTextFieldKeydown = (evt) => {
-  if (evt.key === 'Escape') {
-    evt.stopPropagation();
+  if (
+    document.activeElement === hashtagsInputElement ||
+    document.activeElement === descriptionInputElement
+  ) {
+    return;
   }
-};
+  evt.preventDefault();
+  closeUploadForm();
+}
 
 // Открываем форму редактирования изображения.
 const openUploadForm = () => {
-  uploadOverlay.classList.remove('hidden');
+  uploadOverlayElement.classList.remove('hidden');
   document.body.classList.add('modal-open');
 
   document.addEventListener('keydown', onDocumentKeydown);
+  uploadCancelElement.addEventListener('click', onUploadCancelClick);
+  uploadFormElement.addEventListener('submit', onUploadFormSubmit);
 };
 
 // Открываем форму после выбора изображения.
 const onUploadInputChange = () => {
-  if (uploadInput.files.length > 0) {
+  if (uploadInputElement.files.length > 0) {
     openUploadForm();
   }
 };
 
 // Закрываем форму при нажатии на крестик.
-const onUploadCancelClick = (evt) => {
+function onUploadCancelClick(evt) {
   evt.preventDefault();
-  closeUploadForm();
-};
-
-// Проверяем данные перед отправкой формы.
-const onUploadFormSubmit = (evt) => {
-  const isValid = pristine.validate();
-
-  if (!isValid) {
-    evt.preventDefault();
+  if (!isSubmitting && !isMessageOpen()) {
+    closeUploadForm();
   }
-};
+}
 
-uploadInput.addEventListener('change', onUploadInputChange);
-uploadCancel.addEventListener('click', onUploadCancelClick);
+// Отправляем данные формы на сервер.
+async function onUploadFormSubmit(evt) {
+  evt.preventDefault();
 
-hashtagsInput.addEventListener('keydown', onTextFieldKeydown);
-descriptionInput.addEventListener('keydown', onTextFieldKeydown);
+  if (isSubmitting || !pristine.validate() || isMessageOpen()) {
+    return;
+  }
 
-uploadForm.addEventListener('submit', onUploadFormSubmit);
+  const formData = new FormData(uploadFormElement);
+
+  blockSubmitButton();
+
+  try {
+    await sendData(formData);
+  } catch (error) {
+    showErrorMessage();
+    return;
+  } finally {
+    unblockSubmitButton();
+  }
+
+  closeUploadForm();
+  showSuccessMessage();
+}
+
+uploadInputElement.addEventListener('change', onUploadInputChange);
