@@ -1195,7 +1195,7 @@ main {
   top: 0;
   right: 0;
   bottom: 0;
-  z-index: 1;
+  z-index: 3;
 
   background-color: rgba(0, 0, 0, 0.8);
 }
@@ -1407,5 +1407,23 @@ main {
   margin-bottom: 10px;
   color: #ff4e4e;
   font-size: 14px;
+  text-align: center;
+}
+
+/* Сообщение об ошибке получения фотографий */
+.data-error {
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  right: 0;
+  left: 0;
+
+  padding: 20px;
+
+  color: #ffffff;
+  background-color: #b22222;
+
+  font-size: 18px;
+  line-height: 24px;
   text-align: center;
 }

@@ -1,3 +1,5 @@
+import { isEscapeKey } from './util.js';
+
 // Находим окно полноразмерной фотографии.
 const bigPicture = document.querySelector('.big-picture');
 
@@ -88,7 +90,7 @@ const closeBigPicture = () => {
 
 // Обрабатываем нажатие клавиши Escape.
 function onDocumentKeydown(evt) {
-  if (evt.key === 'Escape') {
+  if (isEscapeKey(evt)) {
     evt.preventDefault();
     closeBigPicture();
   }
