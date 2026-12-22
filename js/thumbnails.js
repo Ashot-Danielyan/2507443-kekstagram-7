@@ -38,10 +38,12 @@ const renderThumbnails = (photos) => {
 
   const fragment = document.createDocumentFragment();
 
-  thumbnailElements = photos.map(createThumbnail);
+  thumbnailElements = photos.map((photo) => {
+    const thumbnailElement = createThumbnail(photo);
 
-  thumbnailElements.forEach((thumbnailElement) => {
     fragment.appendChild(thumbnailElement);
+
+    return thumbnailElement;
   });
 
   picturesContainerElement.appendChild(fragment);

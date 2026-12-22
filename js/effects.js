@@ -110,9 +110,18 @@ const resetEffects = () => {
   setEffect('none');
 };
 
-effectSlider.noUiSlider.on('update', updateEffect);
-effectsList.addEventListener('change', onEffectsListChange);
+// Подключаем обработчики эффектов.
+const enableEffects = () => {
+  effectSlider.noUiSlider.on('update.effect', updateEffect);
+  effectsList.addEventListener('change', onEffectsListChange);
+};
+
+// Отключаем обработчики эффектов.
+const disableEffects = () => {
+  effectSlider.noUiSlider.off('update.effect');
+  effectsList.removeEventListener('change', onEffectsListChange);
+};
 
 resetEffects();
 
-export { resetEffects };
+export { resetEffects, enableEffects, disableEffects };

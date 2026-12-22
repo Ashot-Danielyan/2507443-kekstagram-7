@@ -1,9 +1,10 @@
 import { isEscapeKey } from './util.js';
 
+const COMMENTS_PER_PORTION = 5;
+const AVATAR_SIZE = 35;
+
 // Находим окно полноразмерной фотографии.
 const bigPicture = document.querySelector('.big-picture');
-
-const COMMENTS_PER_PORTION = 5;
 
 // Находим элементы внутри окна.
 const bigPictureImage = bigPicture.querySelector('.big-picture__img img');
@@ -30,8 +31,8 @@ const createComment = (comment) => {
   avatar.classList.add('social__picture');
   avatar.src = comment.avatar;
   avatar.alt = comment.name;
-  avatar.width = 35;
-  avatar.height = 35;
+  avatar.width = AVATAR_SIZE;
+  avatar.height = AVATAR_SIZE;
 
   const commentText = document.createElement('p');
   commentText.classList.add('social__text');
@@ -82,6 +83,7 @@ const closeBigPicture = () => {
 
   document.removeEventListener('keydown', onDocumentKeydown);
   commentsLoader.removeEventListener('click', onCommentsLoaderClick);
+  closeButton.removeEventListener('click', closeBigPicture);
 
   currentComments = [];
   shownCommentsCount = 0;
@@ -95,9 +97,6 @@ function onDocumentKeydown(evt) {
     closeBigPicture();
   }
 }
-
-// Закрываем окно при нажатии на крестик.
-closeButton.addEventListener('click', closeBigPicture);
 
 // Открываем полноразмерную фотографию.
 const openBigPicture = (photo) => {
@@ -121,6 +120,7 @@ const openBigPicture = (photo) => {
 
   document.addEventListener('keydown', onDocumentKeydown);
   commentsLoader.addEventListener('click', onCommentsLoaderClick);
+  closeButton.addEventListener('click', closeBigPicture);
 };
 
 export { openBigPicture };

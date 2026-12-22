@@ -1,6 +1,6 @@
 import { initValidation } from './validation.js';
-import { resetScale } from './scale.js';
-import { resetEffects } from './effects.js';
+import { resetScale, enableScale, disableScale } from './scale.js';
+import { resetEffects, enableEffects, disableEffects } from './effects.js';
 import { sendData } from './api.js';
 import { showSuccessMessage, showErrorMessage, isMessageOpen } from './messages.js';
 import { isEscapeKey } from './util.js';
@@ -59,6 +59,9 @@ const closeUploadForm = () => {
   uploadCancelElement.removeEventListener('click', onUploadCancelClick);
   uploadFormElement.removeEventListener('submit', onUploadFormSubmit);
 
+  disableScale();
+  disableEffects();
+
   resetUploadForm();
 };
 
@@ -86,6 +89,9 @@ const openUploadForm = () => {
   document.addEventListener('keydown', onDocumentKeydown);
   uploadCancelElement.addEventListener('click', onUploadCancelClick);
   uploadFormElement.addEventListener('submit', onUploadFormSubmit);
+
+  enableScale();
+  enableEffects();
 };
 
 // Открываем форму после выбора изображения.
