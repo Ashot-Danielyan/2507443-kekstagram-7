@@ -4,6 +4,7 @@ import { resetEffects } from './effects.js';
 import { sendData } from './api.js';
 import { showSuccessMessage, showErrorMessage, isMessageOpen } from './messages.js';
 import { isEscapeKey } from './util.js';
+import { showUploadPreview, resetUploadPreview } from './upload-preview.js';
 
 const SubmitButtonText = {
   IDLE: 'Опубликовать',
@@ -46,6 +47,7 @@ const resetUploadForm = () => {
 
   resetScale();
   resetEffects();
+  resetUploadPreview();
 };
 
 // Закрываем форму редактирования изображения.
@@ -89,6 +91,7 @@ const openUploadForm = () => {
 // Открываем форму после выбора изображения.
 const onUploadInputChange = () => {
   if (uploadInputElement.files.length > 0) {
+    showUploadPreview(uploadInputElement.files[0]);
     openUploadForm();
   }
 };
