@@ -1,3 +1,5 @@
+const DEBOUNCE_DELAY = 500;
+
 // Возвращает случайное целое число
 const getRandomInteger = (min, max) => {
   const lower = Math.ceil(Math.min(min, max));
@@ -6,15 +8,24 @@ const getRandomInteger = (min, max) => {
   return Math.floor(Math.random() * (upper - lower + 1)) + lower;
 };
 
-// Возвращает случайный элемент массива
-const getRandomArrayElement = (elements) =>
-  elements[getRandomInteger(0, elements.length - 1)];
-
 // Проверяем нажатие клавиши Escape
 const isEscapeKey = (evt) => evt.key === 'Escape';
 
+function debounce(callback, timeoutDelay = DEBOUNCE_DELAY) {
+  let timeoutId;
+
+  return (...rest) => {
+    clearTimeout(timeoutId);
+
+    timeoutId = setTimeout(
+      () => callback.apply(this, rest),
+      timeoutDelay
+    );
+  };
+}
+
 export {
   getRandomInteger,
-  getRandomArrayElement,
-  isEscapeKey
+  isEscapeKey,
+  debounce
 };
