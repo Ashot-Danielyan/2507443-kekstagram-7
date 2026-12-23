@@ -36,9 +36,18 @@ const resetScale = () => {
   scaleImage(DEFAULT_SCALE);
 };
 
-smallerButton.addEventListener('click', onSmallerButtonClick);
-biggerButton.addEventListener('click', onBiggerButtonClick);
+// Подключаем обработчики масштабирования.
+const enableScale = () => {
+  smallerButton.addEventListener('click', onSmallerButtonClick);
+  biggerButton.addEventListener('click', onBiggerButtonClick);
+};
+
+// Отключаем обработчики масштабирования.
+const disableScale = () => {
+  smallerButton.removeEventListener('click', onSmallerButtonClick);
+  biggerButton.removeEventListener('click', onBiggerButtonClick);
+};
 
 resetScale();
 
-export { resetScale };
+export { resetScale, enableScale, disableScale };
